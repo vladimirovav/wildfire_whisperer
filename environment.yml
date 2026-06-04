@@ -53,4 +53,5 @@ dependencies:
   - pip:
     - openeo           # Client for the openEO / CDSE processing backend
     - sentinelsat      # Fallback client for manual downloads from the Copernicus Hub
+    - cdsapi           # Client for downloading ERA5 and other datasets from the Copernicus Climate Data Store
     - earthaccess      # Fallback client for manual downloads from NASA Earthdata
