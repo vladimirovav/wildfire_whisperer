@@ -7,7 +7,7 @@ Feasability study: A tool that allows to predict wildfires early using NDVI, SIF
 ```
 /data        # A folder that holds the data_ should connect to the cloud
 /docs        # Miscellaneous: Research papers, region maps, and project milestones.
-/notebooks   # Individual exploratory analysis and prototyping.
+/notebooks   # Individual exploratory analysis and prototyping. See [notebooks/README.md](notebooks/README.md) for details.
 /develop     # Folder that holds all the data, that will be stored here temporary before it gets pulles
 /src         # Central repository for all projects scripts
 /figures     # figures, visualizations, etc.
