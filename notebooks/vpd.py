@@ -5,10 +5,11 @@ import pandas as pd
 import geopandas as gpd
 import tempfile
 import os
+import zipfile
 
 #I saved the polgyon locally so this just requests an input for the path
 
-boundary_path = input("Path to boundary file (.shp or .json): ")
+boundary_path = input("Path to boundary file (.json): ")
 gdf = gpd.read_file(boundary_path).to_crs('EPSG:4326')
 bounds = gdf.total_bounds  # west, south, east, north
 
@@ -20,21 +21,31 @@ tmp_path = tmp.name
 tmp.close()
 
 c.retrieve(
-    'reanalysis-era5-single-levels',
+    'derived-era5-land-daily-statistics',
     {
-        'product_type': 'reanalysis',
         'variable': ['2m_temperature', '2m_dewpoint_temperature'],
         'year': '2023', #just a sample file so i'm only getting 2023 data
-        'month': [f'{m:02d}' for m in range(1, 13)],
-        'day': [f'{d:02d}' for d in range(1, 32)],
-        'time': '12:00',
+        'month': '06',
+        'day': [f'{d:02d}' for d in range(1, 31)],
+        'daily_statistic': 'daily_mean',
+        'time_zone': 'utc+00:00',
+        'frequency': '1_hourly',
         'format': 'netcdf',
     },
     tmp_path
 )
 
-ds = xr.open_dataset(tmp_path, drop_variables=['expver', 'number']).load()
-os.remove(tmp_path)
+if zipfile.is_zipfile(tmp_path):
+    with zipfile.ZipFile(tmp_path) as z:
+        nc_names = [f for f in z.namelist() if f.endswith('.nc')]
+        nc_paths = [z.extract(f, os.path.dirname(tmp_path)) for f in nc_names]
+    os.remove(tmp_path)
+    ds = xr.merge([xr.open_dataset(p, drop_variables=['expver', 'number']) for p in nc_paths]).load()
+    for p in nc_paths:
+        os.remove(p)
+else:
+    ds = xr.open_dataset(tmp_path, drop_variables=['expver', 'number']).load()
+    os.remove(tmp_path)
 
 # Longitude comes 0-360, so we convert to -180-180
 ds = ds.assign_coords(longitude=(ds.longitude % 360))
